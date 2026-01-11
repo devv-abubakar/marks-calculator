@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Professional Grade Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box; /* Crucial for responsiveness */
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px; /* Reduced for mobile */
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 { 
+            color: var(--primary); 
+            margin-bottom: 5px; 
+            font-size: 1.5rem;
+        }
+        
+        p {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-top: 0;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Wraps buttons on very small screens */
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1; /* Buttons take equal width on mobile */
+            min-width: 140px;
+        }
+
+        .btn-add {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-calc {
+            background-color: var(--success);
+            color: white;
+            box-shadow: 0 4px 10px -2px rgba(16, 185, 129, 0.3);
+        }
+
+        button:active { transform: scale(0.98); }
+
+        /* Subject Card */
+        .subject-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 15px; /* Reduced padding for mobile */
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+            position: relative;
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .subject-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-bottom: 2px dashed #cbd5e1;
+            width: 70%;
+            outline: none;
+            color: var(--primary);
+            padding: 5px 0;
+            background: transparent;
+        }
+
+        .btn-remove {
+            color: #cbd5e1;
+            background: transparent;
+            padding: 8px;
+            font-size: 1.1rem;
+            min-width: auto;
+            flex: none;
+        }
+        .btn-remove:hover { color: var(--danger); }
+
+        /* Grid Layout */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Better fit for mobile */
+            gap: 15px;
+        }
+
+        .section-box {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .sec-head h4 { 
+            margin: 0; 
+            color: #334155; 
+            font-size: 0.95rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px;
+        }
+
+        .weight-badge {
+            font-size: 0.75rem;
+            background: #e2e8f0;
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .wt-input {
+            width: 25px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            border-bottom: 1px solid #94a3b8;
+            font-weight: bold;
+            color: var(--primary);
+            padding: 0;
+        }
+
+        /* Input Rows - Mobile Optimized */
+        .col-headers {
+            display: flex;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 4px;
+            padding: 0 2px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .col-name { flex: 4; }
+        .col-mk { flex: 2; text-align: center; }
+        .col-act { width: 24px; }
+
+        .row-input {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .row-input input {
+            padding: 8px 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px; /* Prevents iOS Zoom */
+            width: 100%;
+            height: 38px;
+        }
+
+        .row-input input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+        
+        /* Flex ratios for mobile fit */
+        .inp-name { flex: 4; min-width: 0; }
+        .inp-num { flex: 2; min-width: 0; text-align: center; padding: 8px 2px !important;}
+
+        .btn-mini {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 28px; /* Slightly larger touch target */
+            height: 28px;
+            min-width: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            padding: 0;
+        }
+        .btn-del { background: transparent; color: #94a3b8; }
+        .btn-del:hover { color: var(--danger); background: #fee2e2; }
+
+        /* Finals */
+        .finals-box {
+            margin-top: 15px;
+            background: #fff7ed;
+            border: 1px solid #ffedd5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* Results */
+        .result-panel {
+            margin-top: 15px;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 15px;
+            display: none;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .grand-total {
+            background: #10b981;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        /* Extreme Mobile Optimization */
+        @media (max-width: 480px) {
+            body { padding: 5px; } /* Minimized Margin */
+            .subject-card { padding: 12px; }
+            .inp-name { font-size: 0.85rem; }
+            .grid-container { grid-template-columns: 1fr; }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fas fa-university"></i> Marks Calculator</h1>
+    </header>
+
+    <div class="controls">
+        <button class="btn-add" onclick="addSubject()">
+            <i class="fas fa-plus-circle"></i> Add Subject
+        </button>
+        <button class="btn-calc" onclick="calculate()">
+            <i class="fas fa-calculator"></i> Calculate
+        </button>
+    </div>
+
+    <div id="wrapper"></div>
+</div>
+
+<script>
+    // Templates for adding new rows
+    const templates = {
+        assign: `
+            <div class="row-input">
+                <input type="text" class="inp-name" placeholder="Asgn Name">
+                <input type="number" class="inp-num inp-obt" placeholder="Obt">
+                <input type="number" class="inp-num inp-tot" placeholder="Tot">
+                <button class="btn-mini btn-del" onclick="delRow(this)"><i class="fas fa-times"></i></button>
+            </div>
+        `,
+        quiz: `
+            <div class="row-input">
+                <input type="text" class="inp-name" placeholder="Quiz Name">
+                <input type="number" class="inp-num inp-obt" placeholder="Obt">
+                <input type="number" class="inp-num inp-tot" placeholder="Tot">
+                <button class="btn-mini btn-del" onclick="delRow(this)"><i class="fas fa-times"></i></button>
+            </div>
+        `,
+        gdb: `
+            <div class="row-input">
+                <input type="text" class="inp-name" placeholder="Topic">
+                <input type="number" class="inp-num inp-obt" placeholder="Obt">
+                <input type="number" class="inp-num inp-tot" placeholder="Tot">
+                <button class="btn-mini btn-del" onclick="delRow(this)"><i class="fas fa-times"></i></button>
+            </div>
+        `
+    };
+
+    function addSubject() {
+        const id = Date.now();
+        const html = `
+        <div class="subject-card" id="sub-${id}">
+            <div class="subject-header">
+                <input type="text" class="subject-name" placeholder="Subject Name">
+                <button class="btn-remove" onclick="removeSubject('${id}')"><i class="fas fa-trash-alt"></i></button>
+            </div>
+
+            <div class="grid-container">
+                <div class="section-box">
+                    <div class="sec-head">
+                        <h4><i class="fas fa-book-open"></i> Midterm</h4>
+                        <div class="weight-badge">Wt: <input type="number" class="wt-input mid-wt" value="25">%</div>
+                    </div>
+                    <div class="col-headers">
+                        <span class="col-name">Exam Name</span>
+                        <span class="col-mk">Obt</span>
+                        <span class="col-mk">Tot</span>
+                        <span class="col-act"></span>
+                    </div>
+                    <div class="row-input">
+                        <input type="text" class="inp-name" value="Midterm" readonly style="background:#e2e8f0; color:#666;">
+                        <input type="number" class="inp-num mid-obt" placeholder="Obt">
+                        <input type="number" class="inp-num mid-tot" placeholder="Tot">
+                        <div style="width:28px;"></div>
+                    </div>
+                </div>
+
+                <div class="section-box">
+                    <div class="sec-head">
+                        <h4><i class="fas fa-file-alt"></i> Assignments</h4>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="weight-badge">Wt: <input type="number" class="wt-input assign-wt" value="10">%</div>
+                            <button class="btn-mini" onclick="addRow(this, 'assign')"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-headers">
+                        <span class="col-name">Name</span>
+                        <span class="col-mk">Obt</span>
+                        <span class="col-mk">Tot</span>
+                        <span class="col-act"></span>
+                    </div>
+                    <div class="rows-container assign-rows">
+                        ${templates.assign} 
+                    </div>
+                </div>
+
+                <div class="section-box">
+                    <div class="sec-head">
+                        <h4><i class="fas fa-clock"></i> Quizzes</h4>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="weight-badge">Wt: <input type="number" class="wt-input quiz-wt" value="5">%</div>
+                            <button class="btn-mini" onclick="addRow(this, 'quiz')"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-headers">
+                        <span class="col-name">Name</span>
+                        <span class="col-mk">Obt</span>
+                        <span class="col-mk">Tot</span>
+                        <span class="col-act"></span>
+                    </div>
+                    <div class="rows-container quiz-rows">
+                        ${templates.quiz}
+                    </div>
+                </div>
+
+                <div class="section-box">
+                    <div class="sec-head">
+                        <h4><i class="fas fa-comments"></i> GDBs</h4>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="weight-badge">Wt: <input type="number" class="wt-input gdb-wt" value="0">%</div>
+                            <button class="btn-mini" onclick="addRow(this, 'gdb')"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-headers">
+                        <span class="col-name">Topic</span>
+                        <span class="col-mk">Obt</span>
+                        <span class="col-mk">Tot</span>
+                        <span class="col-act"></span>
+                    </div>
+                    <div class="rows-container gdb-rows">
+                    </div>
+                </div>
+            </div>
+
+            <div class="finals-box">
+                <div class="sec-head">
+                    <h4 style="color:#c2410c"><i class="fas fa-graduation-cap"></i> Finals (Optional)</h4>
+                    <div class="weight-badge" style="background:#ffedd5; color:#c2410c">Wt: 60%</div>
+                </div>
+                <div class="row-input">
+                    <input type="text" class="inp-name" value="Final Paper" readonly style="background:transparent; border:none; padding-left:0;">
+                    <input type="number" class="inp-num final-obt" placeholder="Obt">
+                    <input type="number" class="inp-num final-tot" placeholder="Tot">
+                    <div style="width:28px;"></div>
+                </div>
+            </div>
+
+            <div class="result-panel">
+                <div class="result-row">
+                    <span>Midterm Wt:</span> <strong class="res-mid">0.00</strong>
+                </div>
+                <div class="result-row">
+                    <span>Assign Wt:</span> <strong class="res-assign">0.00</strong>
+                </div>
+                <div class="result-row">
+                    <span>Quiz Wt:</span> <strong class="res-quiz">0.00</strong>
+                </div>
+                <div class="result-row">
+                    <span>GDB Wt:</span> <strong class="res-gdb">0.00</strong>
+                </div>
+                <hr style="border:1px dashed #cbd5e1; margin:10px 0;">
+                <div class="result-row" style="font-size:1.0rem; color:var(--primary); font-weight:bold;">
+                    <span>Sem Total (40%):</span> <span class="res-sem">0.00</span>
+                </div>
+                
+                <div class="grand-total">
+                    <span class="res-label">Final Result</span>
+                    <span class="res-val">0.00</span>
+                </div>
+            </div>
+        </div>
+        `;
+        
+        document.getElementById('wrapper').insertAdjacentHTML('beforeend', html);
+    }
+
+    function removeSubject(id) {
+        document.getElementById(`sub-${id}`).remove();
+    }
+
+    function addRow(btn, type) {
+        const container = btn.closest('.section-box').querySelector('.rows-container');
+        const div = document.createElement('div');
+        div.innerHTML = templates[type];
+        container.appendChild(div.firstElementChild);
+    }
+
+    function delRow(btn) {
+        btn.closest('.row-input').remove();
+    }
+
+    function calculate() {
+        document.querySelectorAll('.subject-card').forEach(card => {
+            // 1. Calculate Midterm
+            const midObt = parseFloat(card.querySelector('.mid-obt').value) || 0;
+            const midTot = parseFloat(card.querySelector('.mid-tot').value) || 0;
+            const midWt = parseFloat(card.querySelector('.mid-wt').value) || 0;
+            const midScore = (midTot > 0) ? (midObt / midTot) * midWt : 0;
+
+            // Helper for List Sections
+            const calcSection = (rowClass, wtClass) => {
+                const weight = parseFloat(card.querySelector(wtClass).value) || 0;
+                let sumObt = 0;
+                let sumTot = 0;
+                
+                card.querySelectorAll(`${rowClass} .row-input`).forEach(row => {
+                    sumObt += parseFloat(row.querySelector('.inp-obt').value) || 0;
+                    sumTot += parseFloat(row.querySelector('.inp-tot').value) || 0;
+                });
+
+                return (sumTot > 0) ? (sumObt / sumTot) * weight : 0;
+            };
+
+            const assignScore = calcSection('.assign-rows', '.assign-wt');
+            const quizScore = calcSection('.quiz-rows', '.quiz-wt');
+            const gdbScore = calcSection('.gdb-rows', '.gdb-wt');
+
+            // 2. Finals
+            const finObtInput = card.querySelector('.final-obt').value;
+            const finTotInput = card.querySelector('.final-tot').value;
+            
+            let finalScore = 0;
+            let hasFinals = false;
+
+            if (finObtInput !== '' && finTotInput !== '') {
+                const fObt = parseFloat(finObtInput);
+                const fTot = parseFloat(finTotInput);
+                if (fTot > 0) {
+                    finalScore = (fObt / fTot) * 60; // Fixed 60%
+                    hasFinals = true;
+                }
+            }
+
+            // 3. Totals
+            const semTotal = midScore + assignScore + quizScore + gdbScore;
+            const grandTotal = semTotal + finalScore;
+
+            // 4. Update UI
+            const resPanel = card.querySelector('.result-panel');
+            resPanel.style.display = 'block';
+
+            card.querySelector('.res-mid').innerText = midScore.toFixed(2);
+            card.querySelector('.res-assign').innerText = assignScore.toFixed(2);
+            card.querySelector('.res-quiz').innerText = quizScore.toFixed(2);
+            card.querySelector('.res-gdb').innerText = gdbScore.toFixed(2);
+            card.querySelector('.res-sem').innerText = semTotal.toFixed(2);
+
+            const resLabel = card.querySelector('.res-label');
+            const resVal = card.querySelector('.res-val');
+
+            if (hasFinals) {
+                resLabel.innerText = "Total (100%)";
+                resVal.innerText = grandTotal.toFixed(2);
+                
+                if(grandTotal >= 50) resVal.parentElement.style.background = "#10b981"; // Green
+                else resVal.parentElement.style.background = "#ef4444"; // Red
+            } else {
+                resLabel.innerText = "Standing (40%)";
+                resVal.innerText = semTotal.toFixed(2);
+                resVal.parentElement.style.background = "#6366f1"; // Blue
+            }
+        });
+    }
+
+    // Initialize
+    addSubject();
+</script>
+
+</body>
+</html>
